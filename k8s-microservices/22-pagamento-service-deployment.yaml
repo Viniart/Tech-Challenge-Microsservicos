@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pagamento-service
+  namespace: techchallenge
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pagamento-service
+  template:
+    metadata:
+      labels:
+        app: pagamento-service
+    spec:
+      containers:
+        - name: pagamento-service
+          image: pagamento-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5003
+              name: http
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_URLS
+              value: "http://+:5003"
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: techchallenge-secrets
+                  key: pagamento_connection_string
+            - name: RabbitMq__Host
+              valueFrom:
+                configMapKeyRef:
+                  name: techchallenge-config
+                  key: rabbitmq_host
+            - name: RabbitMq__Username
+              valueFrom:
+                secretKeyRef:
+                  name: techchallenge-secrets
+                  key: rabbitmq_user
+            - name: RabbitMq__Password
+              valueFrom:
+                secretKeyRef:
+                  name: techchallenge-secrets
+                  key: rabbitmq_password
+            - name: MercadoPago__AccessToken
+              valueFrom:
+                secretKeyRef:
+                  name: techchallenge-secrets
+                  key: mercadopago_access_token
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 5003
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 5003
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"

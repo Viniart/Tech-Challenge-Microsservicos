@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-service
+  namespace: techchallenge
+spec:
+  selector:
+    app: techchallenge-api
+  ports:
+    - protocol: TCP
+      port: 80 # Porta que o Load Balancer escutará
+      targetPort: 8080 # Porta nos containers da API
+  type: NodePort

@@ -1,0 +1,6 @@
+@Mercado_Pago_HostAddress = http://localhost:5073
+
+GET {{Mercado_Pago_HostAddress}}
+Accept: application/json
+
+###

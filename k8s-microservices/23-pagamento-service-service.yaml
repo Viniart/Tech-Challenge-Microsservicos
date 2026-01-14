@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pagamento-service
+  namespace: techchallenge
+spec:
+  type: ClusterIP
+  selector:
+    app: pagamento-service
+  ports:
+    - protocol: TCP
+      port: 5003
+      targetPort: 5003

@@ -1,0 +1,167 @@
+version: '3.8'
+
+services:
+  # MongoDB para PedidoService
+  mongodb:
+    image: mongo:7.0
+    container_name: tech-challenge-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - tech-challenge-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # SQL Server para ProdutoService e PagamentoService
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: tech-challenge-sqlserver
+    ports:
+      - "1433:1433"
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "SenhaBanco!123"
+      MSSQL_PID: "Developer"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - tech-challenge-network
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P SenhaBanco!123 -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # RabbitMQ para mensageria
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: tech-challenge-rabbitmq
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # Management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - tech-challenge-network
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PedidoService
+  pedido-service:
+    build:
+      context: .
+      dockerfile: Servicos/PedidoService/Dockerfile
+    container_name: tech-challenge-pedido-service
+    ports:
+      - "5001:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "http://+:8080"
+      MongoDb__ConnectionString: "mongodb://mongodb:27017"
+      MongoDb__DatabaseName: "PedidosDb"
+      MongoDb__PedidosCollectionName: "Pedidos"
+      RabbitMQ__Host: "rabbitmq"
+      RabbitMQ__Username: "guest"
+      RabbitMQ__Password: "guest"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - tech-challenge-network
+    restart: unless-stopped
+
+  # ProdutoService
+  produto-service:
+    build:
+      context: .
+      dockerfile: Servicos/ProdutoService/Dockerfile
+    container_name: tech-challenge-produto-service
+    ports:
+      - "5002:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__ProdutosDb: "Server=sqlserver;Database=ProdutosDb;User ID=sa;Password=SenhaBanco!123;TrustServerCertificate=True;"
+      RabbitMQ__Host: "rabbitmq"
+      RabbitMQ__Username: "guest"
+      RabbitMQ__Password: "guest"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - tech-challenge-network
+    restart: unless-stopped
+
+  # PagamentoService
+  pagamento-service:
+    build:
+      context: .
+      dockerfile: Servicos/PagamentoService/Dockerfile
+    container_name: tech-challenge-pagamento-service
+    ports:
+      - "5003:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__PagamentosDb: "Server=sqlserver;Database=PagamentosDb;User ID=sa;Password=SenhaBanco!123;TrustServerCertificate=True;"
+      RabbitMQ__Host: "rabbitmq"
+      RabbitMQ__Username: "guest"
+      RabbitMQ__Password: "guest"
+      MercadoPago__AccessToken: "TEST_ACCESS_TOKEN"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - tech-challenge-network
+    restart: unless-stopped
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: .
+      dockerfile: ApiGateway/Dockerfile
+    container_name: tech-challenge-api-gateway
+    ports:
+      - "5000:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "http://+:8080"
+    depends_on:
+      - pedido-service
+      - produto-service
+      - pagamento-service
+    networks:
+      - tech-challenge-network
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:
+    driver: local
+  sqlserver_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
+
+networks:
+  tech-challenge-network:
+    driver: bridge

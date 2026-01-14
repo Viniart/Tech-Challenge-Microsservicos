@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mercadopago-api-deployment
+  namespace: techchallenge
+  labels:
+    app: techchallenge-mercadopago-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: techchallenge-mercadopago-api
+  template:
+    metadata:
+      labels:
+        app: techchallenge-mercadopago-api
+    spec:
+      containers:
+        - name: mercadopago-api
+          image: rafaelmiranda63/tech-challenge:mercadopago-api 
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: api-config
+          env:
+            - name: MercadoPago__AccessToken
+              valueFrom:
+                secretKeyRef:
+                  name: techchallenge-secrets
+                  key: mercadopago_access_token
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: techchallenge-secrets
+                  key: connection_string
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          # Sondas de saúde para a API
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 5
