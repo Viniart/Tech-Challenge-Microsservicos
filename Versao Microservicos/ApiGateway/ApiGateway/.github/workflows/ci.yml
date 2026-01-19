@@ -1,0 +1,109 @@
+name: CI - Build & Validate
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+
+env:
+  DOTNET_VERSION: '8.0.x'
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+  validate-config:
+    name: Validate Configuration
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate appsettings.json
+        run: |
+          echo "Validating appsettings.json syntax..."
+          if jq empty appsettings.json 2>/dev/null; then
+            echo "appsettings.json is valid JSON"
+          else
+            echo "Error: appsettings.json is not valid JSON"
+            exit 1
+          fi
+
+      - name: Validate YARP configuration
+        run: |
+          echo "Checking YARP ReverseProxy configuration..."
+          if jq -e '.ReverseProxy' appsettings.json > /dev/null; then
+            echo "ReverseProxy configuration found"
+            jq '.ReverseProxy.Routes | keys' appsettings.json
+            jq '.ReverseProxy.Clusters | keys' appsettings.json
+          else
+            echo "Warning: No ReverseProxy configuration found"
+          fi
+
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Run security scan
+        run: |
+          dotnet list package --vulnerable --include-transitive 2>&1 | tee security-report.txt
+          if grep -q "has the following vulnerable packages" security-report.txt; then
+            echo "::warning::Vulnerable packages detected. Please review security-report.txt"
+          fi
+
+      - name: Upload security report
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-report
+          path: security-report.txt
+
+  docker-build-test:
+    name: Docker Build Test
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image (test only)
+        run: |
+          docker build -t api-gateway:test -f ../Dockerfile ..
+          echo "Docker build successful"
