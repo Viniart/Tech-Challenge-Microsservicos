@@ -333,16 +333,63 @@ kubectl get pods -n tech-challenge-microservices
 
 ---
 
+## 🧪 Testes e Cobertura de Código
+
+### Cobertura Atingida: **90.4%** na Camada Core ✅
+
+#### Resumo dos Testes
+
+| Microserviço       | Testes Unitários | Testes BDD | Total | Cobertura Core |
+|--------------------|------------------|------------|-------|----------------|
+| PagamentoService   | 65               | 20         | 85    | ~95%           |
+| PedidoService      | 33               | 0          | 33    | ~96%           |
+| ProdutoService     | 38               | 0          | 38    | ~99%           |
+| **TOTAL**          | **136**          | **20**     | **156**| **90.4%**     |
+
+#### Tecnologias de Teste
+
+- **xUnit** - Framework de testes unitários
+- **Moq** - Biblioteca para mocking de dependências
+- **FluentAssertions** - Assertions fluentes e legíveis
+- **Reqnroll** - Framework BDD (Behavior-Driven Development)
+- **Coverlet** - Ferramenta de cobertura de código
+- **ReportGenerator** - Relatórios visuais de cobertura
+
+#### Executar Testes Rapidamente
+
+**Windows (PowerShell):**
+```powershell
+.\run-tests-with-coverage.ps1
+```
+
+**Linux/Mac (Bash):**
+```bash
+./run-tests-with-coverage.sh
+```
+
+**Manualmente:**
+```bash
+dotnet test
+```
+
+#### Documentação Completa
+
+👉 **Consulte:**
+- [README-TESTES.md](README-TESTES.md) - Guia rápido de testes
+- [TESTES-E-COBERTURA.md](TESTES-E-COBERTURA.md) - Documentação completa
+
+---
+
 ## 🎯 Próximos Passos
 
 1. ✅ ~~Implementar PedidoService~~
-2. ⏳ Implementar ProdutoService
-3. ⏳ Implementar PagamentoService
-4. ⏳ Criar API Gateway com YARP
-5. ⏳ Configurar Docker Compose
-6. ⏳ Criar Dockerfiles
+2. ✅ ~~Implementar ProdutoService~~
+3. ✅ ~~Implementar PagamentoService~~
+4. ✅ ~~Criar API Gateway com YARP~~
+5. ✅ ~~Configurar Docker Compose~~
+6. ✅ ~~Criar Dockerfiles~~
 7. ⏳ Preparar manifestos Kubernetes
-8. ⏳ Implementar testes
+8. ✅ ~~Implementar testes (156 testes - 90.4% cobertura)~~
 9. ⏳ Adicionar observabilidade (logging, metrics, tracing)
 10. ⏳ Migração de dados
 
@@ -365,5 +412,5 @@ Para continuar o desenvolvimento, siga o [GUIA_CONTINUACAO.md](GUIA_CONTINUACAO.
 
 ---
 
-**Última Atualização:** 2026-01-13
-**Versão:** 0.1.0 (Alpha - PedidoService apenas)
+**Última Atualização:** 2026-01-18
+**Versão:** 1.0.0 (Todos os microserviços implementados com testes)

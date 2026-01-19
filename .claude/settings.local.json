@@ -3,7 +3,13 @@
     "allow": [
       "Bash(dotnet build:*)",
       "Bash(dotnet add:*)",
-      "Bash(dotnet ef migrations add:*)"
+      "Bash(dotnet ef migrations add:*)",
+      "Bash(docker-compose:*)",
+      "Bash(docker logs:*)",
+      "Bash(docker exec:*)",
+      "Bash(curl:*)",
+      "Bash(dotnet new:*)",
+      "Bash(dotnet test:*)"
     ]
   }
 }

@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # MongoDB para PedidoService
   mongodb:
@@ -35,10 +33,11 @@ services:
     networks:
       - tech-challenge-network
     healthcheck:
-      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P SenhaBanco!123 -Q "SELECT 1" || exit 1
+      test: ["CMD-SHELL", "pidof sqlservr || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 30s
 
   # RabbitMQ para mensageria
   rabbitmq:

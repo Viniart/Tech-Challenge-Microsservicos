@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using PagamentoService.Core.Interfaces;
 
 namespace PagamentoService.Infrastructure.ExternalServices;
