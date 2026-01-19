@@ -40,7 +40,7 @@ spec:
               command:
                 - /bin/sh
                 - -c
-                - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "SenhaBanco!123" -Q "SELECT 1" -N -C
+                - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -Q "SELECT 1" -N -C
             initialDelaySeconds: 60
             periodSeconds: 15
             timeoutSeconds: 10
@@ -50,7 +50,7 @@ spec:
               command:
                 - /bin/sh
                 - -c
-                - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "SenhaBanco!123" -Q "SELECT 1" -N -C
+                - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -Q "SELECT 1" -N -C
             initialDelaySeconds: 90
             periodSeconds: 30
             timeoutSeconds: 10

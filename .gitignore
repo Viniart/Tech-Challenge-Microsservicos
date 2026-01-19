@@ -361,3 +361,38 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# ===========================================
+# SECRETS E ARQUIVOS SENSÍVEIS
+# ===========================================
+
+# Arquivos de ambiente com secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Configurações de desenvolvimento com secrets
+**/appsettings.Development.json
+**/appsettings.Production.json
+**/appsettings.Staging.json
+
+# Kubernetes secrets (use templates ou sealed secrets)
+**/secrets.yaml
+**/02-secrets.yaml
+!**/*-secrets.yaml.template
+
+# User Secrets do .NET
+secrets.json
+
+# Certificados e chaves
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Relatórios de cobertura (podem conter paths sensíveis)
+coverage/
+**/coverage/
+TestResults/
+**/TestResults/

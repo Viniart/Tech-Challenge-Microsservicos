@@ -10,15 +10,13 @@ public class Pagamento
     public decimal Valor { get; private set; }
     public string? QrCode { get; private set; }
     public EStatusPagamento Status { get; private set; }
-    public string? IdPagamentoExterno { get; private set; } // ID do Mercado Pago
+    public string? IdPagamentoExterno { get; private set; }
     public DateTime? DataPagamento { get; private set; }
     public DateTime DataCriacao { get; private set; } = DateTime.UtcNow;
     public DateTime DataAtualizacao { get; private set; } = DateTime.UtcNow;
 
-    // Navigation property
     public virtual Cliente Cliente { get; private set; } = null!;
 
-    // Construtor para EF Core
     protected Pagamento() { }
 
     public Pagamento(Guid pedidoId, Guid clienteId, decimal valor)

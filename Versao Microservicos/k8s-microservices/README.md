@@ -283,14 +283,18 @@ kubectl get events -n techchallenge --sort-by='.lastTimestamp'
 ### Problemas com banco de dados
 
 ```bash
+# Obter senha do secret
+export SA_PASSWORD=$(kubectl get secret techchallenge-secrets -n techchallenge -o jsonpath='{.data.sa_password}' | base64 -d)
+export MONGO_PASSWORD=$(kubectl get secret techchallenge-secrets -n techchallenge -o jsonpath='{.data.mongodb_password}' | base64 -d)
+
 # Conectar no MongoDB
-kubectl exec -it mongodb-0 -n techchallenge -- mongosh -u admin -p SenhaMongo!123
+kubectl exec -it mongodb-0 -n techchallenge -- mongosh -u admin -p $MONGO_PASSWORD
 
 # Conectar no SQL Server (Produto)
-kubectl exec -it produto-sqlserver-0 -n techchallenge -- /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "SenhaBanco!123" -N -C
+kubectl exec -it produto-sqlserver-0 -n techchallenge -- /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -N -C
 
 # Conectar no SQL Server (Pagamento)
-kubectl exec -it pagamento-sqlserver-0 -n techchallenge -- /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "SenhaBanco!123" -N -C
+kubectl exec -it pagamento-sqlserver-0 -n techchallenge -- /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -N -C
 ```
 
 ### Problemas com RabbitMQ

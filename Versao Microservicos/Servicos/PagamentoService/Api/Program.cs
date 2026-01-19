@@ -59,20 +59,16 @@ builder.Services.AddHealthChecks()
 
 var app = builder.Build();
 
-// Aplicar migrations automaticamente em desenvolvimento
-if (app.Environment.IsDevelopment())
+// Criar banco de dados automaticamente
+using (var scope = app.Services.CreateScope())
 {
-    using var scope = app.Services.CreateScope();
     var dbContext = scope.ServiceProvider.GetRequiredService<PagamentoDbContext>();
-    dbContext.Database.Migrate();
+    dbContext.Database.EnsureCreated();
 }
 
 // Configure the HTTP request pipeline
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 app.UseAuthorization();

@@ -8,7 +8,6 @@ public class Pedido
     public int NumeroPedido { get; set; }
     public Guid? ClienteId { get; set; }
 
-    // Snapshot do cliente para denormalização (evita joins)
     public ClienteSnapshot? Cliente { get; set; }
 
     public List<ItemPedido> Itens { get; set; } = new();
@@ -17,7 +16,6 @@ public class Pedido
     public DateTime DataCriacao { get; set; } = DateTime.UtcNow;
     public DateTime DataUltimaAtualizacao { get; set; }
 
-    // Histórico de status para audit trail
     public List<StatusHistorico> HistoricoStatus { get; set; } = new();
 
     public Pedido()

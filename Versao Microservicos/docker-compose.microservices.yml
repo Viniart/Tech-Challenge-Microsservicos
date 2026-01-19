@@ -70,7 +70,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: "http://+:8080"
-      MongoDb__ConnectionString: "mongodb://mongodb:27017"
+      MongoDb__ConnectionString: "mongodb://admin:admin123@mongodb:27017"
       MongoDb__DatabaseName: "PedidosDb"
       MongoDb__PedidosCollectionName: "Pedidos"
       RabbitMQ__Host: "rabbitmq"
